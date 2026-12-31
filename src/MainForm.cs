@@ -10,7 +10,9 @@ public sealed class MainForm : Form
     private static readonly Color Bg = Color.FromArgb(13, 15, 21);
     private static readonly Color Side = Color.FromArgb(17, 19, 26);
     private static readonly Color Card = Color.FromArgb(25, 28, 37);
-    private static readonly Color Red = Color.FromArgb(239, 35, 50);
+    private static readonly Color Red = Color.FromArgb(255, 55, 72);
+    private static readonly Color AccentDark = Color.FromArgb(62, 24, 32);
+    private static readonly Color Border = Color.FromArgb(45, 49, 62);
     private static readonly Color Muted = Color.FromArgb(160, 166, 180);
     private readonly string dataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Parseliq", "Rx580GameCenter");
     private readonly string gamesFile;
@@ -53,16 +55,16 @@ public sealed class MainForm : Form
     private void BuildShell()
     {
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, BackColor = Bg };
-        root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 215));
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 248));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         Controls.Add(root);
 
-        var sidebar = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = Side, Padding = new Padding(14), RowCount = 3 };
-        sidebar.RowStyles.Add(new RowStyle(SizeType.Absolute, 100));
+        var sidebar = new TableLayoutPanel { Dock = DockStyle.Fill, BackColor = Side, Padding = new Padding(18, 20, 14, 16), RowCount = 3 };
+        sidebar.RowStyles.Add(new RowStyle(SizeType.Absolute, 112));
         sidebar.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         sidebar.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
         root.Controls.Add(sidebar, 0, 0);
-        sidebar.Controls.Add(new Label { Text = "◢ PARSELIQ\nGAME CENTER", Dock = DockStyle.Fill, ForeColor = Red, Font = new Font("Segoe UI", 17, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft }, 0, 0);
+        sidebar.Controls.Add(new Label { Text = "◢ PARSELIQ\nGAME CENTER", Dock = DockStyle.Fill, ForeColor = Color.White, Font = new Font("Segoe UI", 18, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft }, 0, 0);
 
         var nav = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
         sidebar.Controls.Add(nav, 0, 1);
@@ -70,7 +72,7 @@ public sealed class MainForm : Form
         for (int i = 0; i < names.Length; i++)
         {
             int index = i;
-            var button = new Button { Text = names[i], Width = 180, Height = 48, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(10, 0, 0, 0), Margin = new Padding(0, 5, 0, 5), FlatStyle = FlatStyle.Flat, BackColor = i == 0 ? Color.FromArgb(75, 25, 32) : Side, ForeColor = Color.White, Cursor = Cursors.Hand };
+            var button = new Button { Text = names[i], Width = 208, Height = 50, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(14, 0, 0, 0), Margin = new Padding(0, 5, 0, 5), FlatStyle = FlatStyle.Flat, BackColor = i == 0 ? AccentDark : Side, ForeColor = i == 0 ? Red : Color.FromArgb(215, 218, 226), Cursor = Cursors.Hand, Font = new Font("Segoe UI Semibold", 9.5F) };
             button.FlatAppearance.BorderColor = Red;
             button.FlatAppearance.BorderSize = i == 0 ? 1 : 0;
             button.Click += (_, _) => { pages.SelectedIndex = index; MarkNav(nav, index); };
@@ -78,14 +80,14 @@ public sealed class MainForm : Form
         }
         sidebar.Controls.Add(new Label { Text = "Windows x64  •  v1.0", Dock = DockStyle.Fill, ForeColor = Muted, TextAlign = ContentAlignment.MiddleLeft }, 0, 2);
 
-        var content = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(22, 16, 22, 16), RowCount = 2, BackColor = Bg };
-        content.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
+        var content = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(28, 22, 28, 22), RowCount = 2, BackColor = Bg };
+        content.RowStyles.Add(new RowStyle(SizeType.Absolute, 88));
         content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.Controls.Add(content, 1, 0);
         var header = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2 };
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 160));
-        header.Controls.Add(new Label { Text = "RX580 GAME CENTER", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 23, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft }, 0, 0);
+        header.Controls.Add(new Label { Text = "RX580 GAME CENTER", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 25, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft }, 0, 0);
         header.Controls.Add(new Label { Text = "PARSELIQ", Dock = DockStyle.Fill, ForeColor = Red, Font = new Font("Segoe UI", 12, FontStyle.Bold), TextAlign = ContentAlignment.MiddleRight }, 1, 0);
         content.Controls.Add(header, 0, 0);
 
@@ -117,7 +119,7 @@ public sealed class MainForm : Form
     {
         var page = NewPage("Ana Sayfa");
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1 };
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 118));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 132));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
         var stats = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4 };
@@ -178,7 +180,7 @@ public sealed class MainForm : Form
         gameList.HideSelection = false;
         gameList.BackColor = Card;
         gameList.ForeColor = Color.White;
-        gameList.BorderStyle = BorderStyle.FixedSingle;
+        gameList.BorderStyle = BorderStyle.None;
         gameList.Columns.Add("Oyun adı", 230);
         gameList.Columns.Add("Dosya yolu", 560);
         gameList.Columns.Add("Durum", 100);
@@ -464,7 +466,7 @@ public sealed class MainForm : Form
         }
     }
 
-    private static Panel MakeCard() => new() { Dock = DockStyle.Fill, BackColor = Card, Margin = new Padding(6), BorderStyle = BorderStyle.FixedSingle };
+    private static Panel MakeCard() => new() { Dock = DockStyle.Fill, BackColor = Card, Margin = new Padding(8), Padding = new Padding(2), BorderStyle = BorderStyle.FixedSingle };
     private static Label ValueLabel() => new()
     {
         Dock = DockStyle.Fill,
