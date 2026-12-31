@@ -42,7 +42,7 @@ public sealed class MainForm : Form
         side.RowStyles.Add(new RowStyle(SizeType.Absolute, 90));
         side.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
         root.Controls.Add(side, 0, 0);
-        side.Controls.Add(new Label { Text = "◢ RX580\\nGAME CENTER", Dock = DockStyle.Fill, ForeColor = red, Font = new Font("Segoe UI", 17, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft },0,0);
+        side.Controls.Add(new Label { Text = "◢ RX580\nGAME CENTER", Dock = DockStyle.Fill, ForeColor = red, Font = new Font("Segoe UI", 17, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft },0,0);
         var nav = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
         side.Controls.Add(nav,0,1);
         foreach (var item in new[] { "⌂   Ana Sayfa", "▣   Oyunlar", "⚙   Ayarlar", "▥   Performans", "ⓘ   Hakkında" })
@@ -50,8 +50,8 @@ public sealed class MainForm : Form
             var b = new Button { Text = item, Width = 155, Height = 48, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(10,0,0,0), FlatStyle = FlatStyle.Flat, BackColor = item.StartsWith("⌂") ? Color.FromArgb(75,25,32) : Color.FromArgb(17,19,26), ForeColor = Color.White, Margin = new Padding(0,4,0,4) };
             b.FlatAppearance.BorderColor = red; b.FlatAppearance.BorderSize = item.StartsWith("⌂") ? 1 : 0; nav.Controls.Add(b);
         }
-        side.Controls.Add(new Label { Text = "RX580 GAME CENTER", Dock = DockStyle.Fill, ForeColor = red, Font = new Font("Segoe UI", 15, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft },0,2);
-        side.Controls.Add(new Label { Text = "Kendi oyun dosyaların ve runtime araçların için başlatıcı.", Dock = DockStyle.Fill, ForeColor = muted, TextAlign = ContentAlignment.MiddleLeft },0,3);
+        side.Controls.Add(new Label { Text = "PARSELIQ  •  GAME CENTER", Dock = DockStyle.Fill, ForeColor = red, Font = new Font("Segoe UI", 11, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft },0,2);
+        side.Controls.Add(new Label { Text = "Kendi oyunlarını tek merkezden başlat.", Dock = DockStyle.Fill, ForeColor = muted, TextAlign = ContentAlignment.MiddleLeft },0,3);
 
         var main = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24,18,24,14), RowCount = 4, ColumnCount = 1, BackColor = bg };
         main.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
@@ -91,7 +91,7 @@ public sealed class MainForm : Form
         introLayout.RowStyles.Add(new RowStyle(SizeType.Percent,100));
         introLayout.RowStyles.Add(new RowStyle(SizeType.Absolute,52));
         introLayout.Controls.Add(new Label { Text="OYUN MERKEZİN",Dock=DockStyle.Fill,ForeColor=red,Font=new Font("Segoe UI",13,FontStyle.Bold),TextAlign=ContentAlignment.MiddleLeft },0,0);
-        introLayout.Controls.Add(new Label { Text="Donanımını tanı.\\nOyuna hazır ol.",Dock=DockStyle.Fill,ForeColor=Color.White,Font=new Font("Segoe UI",22,FontStyle.Bold),TextAlign=ContentAlignment.MiddleLeft },0,1);
+        introLayout.Controls.Add(new Label { Text="Donanımını tanı.\nOyuna hazır ol.",Dock=DockStyle.Fill,ForeColor=Color.White,Font=new Font("Segoe UI",22,FontStyle.Bold),TextAlign=ContentAlignment.MiddleLeft },0,1);
         introLayout.Controls.Add(new Label { Text="Sistem bilgilerin otomatik okunur. Bilgisayarındaki uyumlu runtime dosyasını seçerek çalıştırabilirsin.",Dock=DockStyle.Fill,ForeColor=muted,TextAlign=ContentAlignment.TopLeft },0,2);
         introLayout.Controls.Add(new Label { Text="Not: Bu uygulama oyun veya oyun lisansı içermez.",Dock=DockStyle.Fill,ForeColor=Color.FromArgb(255,190,90),Font=new Font("Segoe UI",9,FontStyle.Bold),TextAlign=ContentAlignment.MiddleLeft },0,3);
         intro.Controls.Add(introLayout); body.Controls.Add(intro,0,0);
