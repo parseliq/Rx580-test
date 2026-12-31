@@ -269,7 +269,7 @@ public sealed class MainForm : Form
 
             sensorReadout = readings.Count == 0
                 ? "Bu bilgisayarda sıcaklık sensörü sürücü tarafından sunulmadı."
-                : string.Join("\\n", readings);
+                : string.Join("\n", readings);
         }
         catch (Exception ex)
         {
