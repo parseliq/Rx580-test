@@ -34,8 +34,11 @@ public sealed class MainForm : Form
         LoadGames();
         Text = "PARSELIQ | RX580 GAME CENTER";
         StartPosition = FormStartPosition.CenterScreen;
-        Size = new Size(1240, 820);
-        MinimumSize = new Size(980, 680);
+        AutoScaleMode = AutoScaleMode.Dpi;
+        AutoScaleDimensions = new SizeF(96F, 96F);
+        Size = new Size(1440, 900);
+        MinimumSize = new Size(1100, 760);
+        WindowState = FormWindowState.Maximized;
         BackColor = Bg;
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 10);
@@ -234,7 +237,7 @@ public sealed class MainForm : Form
     private void RefreshSystemInfo()
     {
         RefreshHardwareSensors();
-        gpuValue.Text = ReadWmi("Win32_VideoController", "Name");
+        gpuValue.Text = ReadGpuNames();
         cpuValue.Text = ReadWmi("Win32_Processor", "Name");
         windowsValue.Text = ReadWmi("Win32_OperatingSystem", "Caption");
         try
@@ -302,6 +305,31 @@ public sealed class MainForm : Form
             foreach (var child in hardware.SubHardware) CollectSensorReadings(child, readings);
         }
         catch { }
+    }
+
+    private static string ReadGpuNames()
+    {
+        try
+        {
+            using var q = new ManagementObjectSearcher(
+                "SELECT Name, Status FROM Win32_VideoController");
+            var names = new List<string>();
+            foreach (ManagementObject m in q.Get())
+            {
+                var name = m["Name"]?.ToString();
+                if (!string.IsNullOrWhiteSpace(name) &&
+                    !names.Contains(name, StringComparer.OrdinalIgnoreCase))
+                    names.Add(name.Trim());
+            }
+
+            return names.Count == 0
+                ? "Ekran kartı algılanamadı"
+                : string.Join(" / ", names);
+        }
+        catch (Exception ex)
+        {
+            return "Ekran kartı okunamadı: " + ex.Message;
+        }
     }
 
     private static string ReadWmi(string cls, string prop)
@@ -437,7 +465,16 @@ public sealed class MainForm : Form
     }
 
     private static Panel MakeCard() => new() { Dock = DockStyle.Fill, BackColor = Card, Margin = new Padding(6), BorderStyle = BorderStyle.FixedSingle };
-    private static Label ValueLabel() => new() { Dock = DockStyle.Fill, ForeColor = Color.White, Font = new Font("Segoe UI", 10, FontStyle.Bold), AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft };
+    private static Label ValueLabel() => new()
+    {
+        Dock = DockStyle.Fill,
+        ForeColor = Color.White,
+        Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+        AutoEllipsis = true,
+        UseCompatibleTextRendering = true,
+        TextAlign = ContentAlignment.MiddleLeft,
+        Padding = new Padding(0, 4, 0, 4)
+    };
     private static void AddStat(TableLayoutPanel parent, int column, string title, Label value)
     {
         var panel = MakeCard(); panel.Padding = new Padding(10, 7, 10, 7);
