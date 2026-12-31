@@ -139,7 +139,7 @@ public sealed class Gta6ModsPage : UserControl
         record.FileCount = zip.Entries.Count;
         record.UnsafeEntries = zip.Entries.Count(e =>
         {
-            string normalized = e.FullName.Replace('\\\\', '/');
+            string normalized = e.FullName.Replace('\\', '/');
             return normalized.StartsWith("/", StringComparison.Ordinal) ||
                    normalized.Split('/').Any(part => part == "..") ||
                    (normalized.Length > 1 && normalized[1] == ':');
