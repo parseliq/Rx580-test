@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Management;
 using System.Text.Json;
+using LibreHardwareMonitor.Hardware;
 
 namespace RX580GtaLauncher;
 
@@ -23,6 +24,8 @@ public sealed class MainForm : Form
     private readonly System.Windows.Forms.Timer refreshTimer = new();
     private string? pendingPath;
     private bool autoRefresh = true;
+    private Computer? sensorComputer;
+    private string sensorReadout = "Sensörler başlatılıyor...";
 
     public MainForm()
     {
@@ -41,7 +44,7 @@ public sealed class MainForm : Form
         refreshTimer.Tick += (_, _) => { if (autoRefresh) RefreshSystemInfo(); };
         Shown += (_, _) => RefreshSystemInfo();
         refreshTimer.Start();
-        FormClosed += (_, _) => refreshTimer.Dispose();
+        FormClosed += (_, _) => { refreshTimer.Dispose(); try { sensorComputer?.Close(); } catch { } sensorComputer = null; };
     }
 
     private void BuildShell()
@@ -230,6 +233,7 @@ public sealed class MainForm : Form
 
     private void RefreshSystemInfo()
     {
+        RefreshHardwareSensors();
         gpuValue.Text = ReadWmi("Win32_VideoController", "Name");
         cpuValue.Text = ReadWmi("Win32_Processor", "Name");
         windowsValue.Text = ReadWmi("Win32_OperatingSystem", "Caption");
@@ -246,7 +250,58 @@ public sealed class MainForm : Form
         }
         catch { ramValue.Text = "Okunamadı"; }
 
-        performanceText.Text = $"EKRAN KARTI\n{gpuValue.Text}\n\nİŞLEMCİ\n{cpuValue.Text}\n\nRAM\n{ramValue.Text}\n\nİŞLETİM SİSTEMİ\n{windowsValue.Text}\n\nÇALIŞAN İŞLEMLER\n{Process.GetProcesses().Length}\n\nNot: FPS ve GPU/CPU sıcaklığı için güvenilir donanım sensörü entegrasyonu henüz eklenmedi; burada sahte değer gösterilmez.";
+        performanceText.Text = $"EKRAN KARTI\n{gpuValue.Text}\n\nİŞLEMCİ\n{cpuValue.Text}\n\nRAM\n{ramValue.Text}\n\nİŞLETİM SİSTEMİ\n{windowsValue.Text}\n\nÇALIŞAN İŞLEMLER\n{Process.GetProcesses().Length}\n\nSensör durumu\n{sensorReadout}\n\nNot: FPS sayacı oyun bazında ayrıca entegrasyon gerektirir; burada sahte FPS gösterilmez.";
+    }
+
+    private void RefreshHardwareSensors()
+    {
+        try
+        {
+            if (sensorComputer == null)
+            {
+                sensorComputer = new Computer { IsCpuEnabled = true, IsGpuEnabled = true };
+                sensorComputer.Open();
+            }
+
+            var readings = new List<string>();
+            foreach (var hardware in sensorComputer.Hardware)
+                CollectSensorReadings(hardware, readings);
+
+            sensorReadout = readings.Count == 0
+                ? "Bu bilgisayarda sıcaklık sensörü sürücü tarafından sunulmadı."
+                : string.Join("\\n", readings);
+        }
+        catch (Exception ex)
+        {
+            sensorReadout = "Sensör erişimi yok: " + ex.Message;
+            try { sensorComputer?.Close(); } catch { }
+            sensorComputer = null;
+        }
+    }
+
+    private static void CollectSensorReadings(IHardware hardware, List<string> readings)
+    {
+        try
+        {
+            hardware.Update();
+            foreach (var sensor in hardware.Sensors)
+            {
+                if (sensor.Value is not float value) continue;
+                if (sensor.SensorType == SensorType.Temperature)
+                    readings.Add($"{hardware.Name} • {sensor.Name}: {value:0.0} °C");
+                else if (sensor.SensorType == SensorType.Load &&
+                         (hardware.HardwareType == HardwareType.GpuAmd ||
+                          hardware.HardwareType == HardwareType.GpuNvidia ||
+                          hardware.HardwareType == HardwareType.Cpu) &&
+                         (sensor.Name.Contains("Core", StringComparison.OrdinalIgnoreCase) ||
+                          sensor.Name.Contains("GPU", StringComparison.OrdinalIgnoreCase) ||
+                          sensor.Name.Contains("CPU", StringComparison.OrdinalIgnoreCase) ||
+                          sensor.Name.Contains("Total", StringComparison.OrdinalIgnoreCase)))
+                    readings.Add($"{hardware.Name} • {sensor.Name}: {value:0}%");
+            }
+            foreach (var child in hardware.SubHardware) CollectSensorReadings(child, readings);
+        }
+        catch { }
     }
 
     private static string ReadWmi(string cls, string prop)
