@@ -24,6 +24,41 @@ jobs:
       - name: Publish Windows x64
         run: dotnet publish .\src\RX580GtaLauncher.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -o .\publish
 
+      - name: Windows GUI smoke test and screenshot
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          $app = Start-Process -FilePath ".\publish\RX580GtaLauncher.exe" -PassThru
+          Start-Sleep -Seconds 8
+          $app.Refresh()
+          if ($app.HasExited) {
+            throw "Launcher closed unexpectedly. Exit code: $($app.ExitCode)"
+          }
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          public class WinCapture {
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hwnd, IntPtr hdc, uint flags);
+          }
+          '@
+          if ($app.MainWindowHandle -eq [IntPtr]::Zero) {
+            throw "Launcher process is running but no main window handle was found."
+          }
+          $bmp = New-Object System.Drawing.Bitmap 1200, 780
+          $gfx = [System.Drawing.Graphics]::FromImage($bmp)
+          $hdc = $gfx.GetHdc()
+          $ok = [WinCapture]::PrintWindow($app.MainWindowHandle, $hdc, 0)
+          $gfx.ReleaseHdc($hdc)
+          if (-not $ok) {
+            $gfx.Dispose(); $bmp.Dispose()
+            throw "Windows runner could not capture the application window."
+          }
+          $bmp.Save("$PWD\RX580-GAME-CENTER-REAL-SCREENSHOT.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          $gfx.Dispose(); $bmp.Dispose()
+          Stop-Process -Id $app.Id -Force
+          Write-Host "GUI smoke test passed; screenshot saved."
+
       - name: Upload launcher
         uses: actions/upload-artifact@v4
         with:
