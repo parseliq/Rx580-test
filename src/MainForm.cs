@@ -68,7 +68,7 @@ public sealed class MainForm : Form
 
         var nav = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
         sidebar.Controls.Add(nav, 0, 1);
-        string[] names = { "⌂   Ana Sayfa", "▣   Oyun Kütüphanesi", "▥   Performans", "⚙   Ayarlar", "ⓘ   Hakkında" };
+        string[] names = { "⌂   Ana Sayfa", "▣   Oyun Kütüphanesi", "◈   GTA 6 MODS", "▥   Performans", "⚙   Ayarlar", "ⓘ   Hakkında" };
         for (int i = 0; i < names.Length; i++)
         {
             int index = i;
@@ -93,6 +93,7 @@ public sealed class MainForm : Form
 
         pages.TabPages.Add(BuildHomePage());
         pages.TabPages.Add(BuildGamesPage());
+        pages.TabPages.Add(BuildModsPage());
         pages.TabPages.Add(BuildPerformancePage());
         pages.TabPages.Add(BuildSettingsPage());
         pages.TabPages.Add(BuildAboutPage());
@@ -104,7 +105,8 @@ public sealed class MainForm : Form
         for (int i = 0; i < nav.Controls.Count; i++)
         {
             var b = (Button)nav.Controls[i];
-            b.BackColor = i == selected ? Color.FromArgb(75, 25, 32) : Side;
+            b.BackColor = i == selected ? AccentDark : Side;
+            b.ForeColor = i == selected ? Red : Color.FromArgb(215, 218, 226);
             b.FlatAppearance.BorderSize = i == selected ? 1 : 0;
         }
     }
@@ -196,6 +198,13 @@ public sealed class MainForm : Form
         layout.Controls.Add(buttons, 0, 2);
         page.Controls.Add(layout);
         RefreshGameList();
+        return page;
+    }
+
+    private TabPage BuildModsPage()
+    {
+        var page = NewPage("GTA 6 Mods");
+        page.Controls.Add(new Gta6ModsPage());
         return page;
     }
 
