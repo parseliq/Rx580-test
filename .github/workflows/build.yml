@@ -40,12 +40,25 @@ jobs:
           using System.Runtime.InteropServices;
           public class WinCapture {
             [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hwnd, IntPtr hdc, uint flags);
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
+            public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
           }
           '@
           if ($app.MainWindowHandle -eq [IntPtr]::Zero) {
             throw "Launcher process is running but no main window handle was found."
           }
-          $bmp = New-Object System.Drawing.Bitmap 1200, 780
+          $rect = New-Object WinCapture+RECT
+          if (-not [WinCapture]::GetWindowRect($app.MainWindowHandle, [ref]$rect)) {
+            Stop-Process -Id $app.Id -Force
+            throw "Could not read launcher window bounds."
+          }
+          $width = $rect.Right - $rect.Left
+          $height = $rect.Bottom - $rect.Top
+          if ($width -lt 600 -or $height -lt 400) {
+            Stop-Process -Id $app.Id -Force
+            throw "Launcher window is unexpectedly small: ${width}x${height}"
+          }
+          $bmp = New-Object System.Drawing.Bitmap $width, $height
           $gfx = [System.Drawing.Graphics]::FromImage($bmp)
           $hdc = $gfx.GetHdc()
           $ok = [WinCapture]::PrintWindow($app.MainWindowHandle, $hdc, 0)
